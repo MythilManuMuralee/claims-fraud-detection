@@ -1,10 +1,35 @@
 # ClaimAssist
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/MythilManuMuralee/claims-fraud-detection?quickstart=1)
+
 ClaimAssist is a claims intake and fraud-detection demo built for the Claims Fraud Detection hackathon brief. A policyholder submits a claim through a four-section form, the .NET API scores it against eight configurable fraud rules, and claims scoring above 75 are emailed to an investigator through Dapr pub/sub. Investigators work from a queue that lists every claim with the rules that fired and the reason for each.
 
 The problem it addresses: insurers receive claims that look valid on the surface but match known fraud patterns (duplicates, odd-hour incidents, claims shortly after a policy starts, unverifiable police reports). Checking these by hand is slow and inconsistent. ClaimAssist applies the same rules to every claim, shows the reasons, and alerts an investigator within the five-minute target in the brief.
 
 All data is synthetic. There is no authentication; do not enter real personal data.
+
+## Run in the browser (Codespaces)
+
+The repository has a dev container (`.devcontainer/devcontainer.json`), so the whole app can run in a GitHub Codespace without installing anything locally. Open it with the badge at the top of this file, or go to https://codespaces.new/MythilManuMuralee/claims-fraud-detection?quickstart=1 and choose "Create new codespace". You must be signed in to GitHub.
+
+What happens:
+
+1. The codespace is created on a machine with at least 4 cores and 8 GB of memory (SQL Server needs the memory). The dev container installs the .NET 10 SDK, Node 24, Docker (docker-in-docker) and the Dapr CLI, then restores the .NET tool, builds the solution and runs `npm ci` in `frontend/`.
+2. When the codespace starts, `scripts/start-demo.sh` runs in the background. It runs `dapr init` on the first start, starts Mailpit and SQL Server 2022 in Docker, starts the API and notification worker under Dapr, and starts the Vite client. The API applies migrations and seeds the demo data. Progress is in `logs/start-demo.log`.
+3. Port 5173 opens in the browser when it is forwarded. If it does not, open the Ports tab and open the "ClaimAssist app" port. Open the "Mailpit inbox" port (8025) in a second tab to read OTP codes and alert emails. The "API" port (5071) is only needed for debugging.
+
+Timing, measured locally with the Dev Containers CLI and Docker Desktop on 2026-12-02: about 7 minutes to build the container and run the build steps, then about 2 more minutes for `dapr init`, the SQL Server image pull and the first API start, so about 9 minutes before the app answers. Re-running `scripts/start-demo.sh` with the containers already running took 20 to 30 seconds. Codespaces network speeds differ from this machine, so treat these as an estimate.
+
+To restart the app, or to start it if it is not running, run this in the codespace terminal:
+
+```bash
+bash scripts/start-demo.sh      # safe to run again; restarts the API, worker and client
+bash scripts/stop-demo.sh       # stops them, Mailpit and SQL Server
+```
+
+In a codespace the script sets `Frontend__BaseUrl` and `Frontend__Origins__0` to the forwarded `https://<codespace-name>-5173.app.github.dev` address, so the links in alert emails and the CORS setting match the browser address. The demo walkthrough below applies unchanged; use the forwarded URLs in place of `http://localhost:5173` and `http://localhost:8025`.
+
+Codespaces usage counts against the monthly included quota of the GitHub account that owns the codespace, and a running codespace uses that quota until it stops. See [GitHub Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces). Stop or delete the codespace when finished.
 
 ## Deliverables
 

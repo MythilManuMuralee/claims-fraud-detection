@@ -6,6 +6,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
+    // GitHub Codespaces serves the app from https://<name>-5173.app.github.dev. Vite rejects unknown Host headers
+    // unless they are listed here. A leading dot also matches every subdomain.
+    allowedHosts: ['.app.github.dev'],
     proxy: {
       '/api': 'http://localhost:5071',
     },
