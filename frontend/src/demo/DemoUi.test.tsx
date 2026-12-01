@@ -119,7 +119,7 @@ describe('browser demo wired into the app', () => {
     await user.click(screen.getAllByRole('button', { name: /File a claim/ })[0])
     await user.type(screen.getByLabelText(/Claimant email/), 'isha.claimant@example.com')
     await user.click(screen.getByRole('button', { name: 'Send verification code' }))
-    expect(await screen.findByText(/Open the Demo inbox in the sidebar to read it\./)).toBeInTheDocument()
+    expect(await screen.findByText(/Open the Demo inbox in the top bar to read it\./)).toBeInTheDocument()
     expect(screen.getByText('Demo emails appear in the Demo inbox.', { exact: false })).toBeInTheDocument()
 
     const nav = screen.getByRole('button', { name: /Demo inbox/ })

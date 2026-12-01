@@ -3,7 +3,7 @@ import './App.css'
 import { DEMO, errorMessage, request } from './api/client'
 import ClaimForm from './components/ClaimForm'
 import ClaimPanel from './components/ClaimPanel'
-import { DemoControls, InvestigatorQueue } from './components/InvestigatorQueue'
+import { DemoControls, InvestigatorQueue, Overview } from './components/InvestigatorQueue'
 import { DemoBanner, DemoInbox, DemoInboxCount } from './demo/DemoUi'
 import { BrandMark, Icon } from './components/icons'
 import { Banner } from './components/ui'
@@ -175,59 +175,59 @@ function App() {
     <main className="app-shell">
       {DEMO && <DemoBanner />}
       <header className="topbar">
-        <a className="brand" href="/" onClick={(event) => event.preventDefault()} aria-label="ClaimAssist home">
-          <BrandMark />
-          <span>ClaimAssist</span>
-        </a>
-        <div className="topbar-right">
-          {!DEMO && <span className="environment-tag"><i /> Demo environment</span>}
-          <button type="button" className="avatar" title="Demo investigator">AV</button>
+        <div className="topbar-inner">
+          <a className="brand" href="/" onClick={(event) => event.preventDefault()} aria-label="ClaimAssist home">
+            <BrandMark />
+            <span>ClaimAssist</span>
+          </a>
+          <nav className="topnav" aria-label="Workspace">
+            <button type="button" className={`nav-link ${page === 'dashboard' ? 'active' : ''}`} aria-current={page === 'dashboard' ? 'page' : undefined} onClick={() => changePage('dashboard')}>
+              <Icon name="queue" /> Investigator queue
+              {dashboard && <span className="nav-count">{dashboard.openInvestigations}</span>}
+            </button>
+            <button type="button" className={`nav-link ${page === 'submit' ? 'active' : ''}`} aria-current={page === 'submit' ? 'page' : undefined} onClick={() => changePage('submit')}>
+              <Icon name="plus" /> File a claim
+            </button>
+            {DEMO && (
+              <button type="button" className={`nav-link ${page === 'inbox' ? 'active' : ''}`} aria-current={page === 'inbox' ? 'page' : undefined} onClick={() => changePage('inbox')}>
+                <Icon name="mail" /> Demo inbox
+                <DemoInboxCount />
+              </button>
+            )}
+          </nav>
+          <div className="topbar-right">
+            <span className="environment-tag" title={DEMO ? 'Runs in this browser tab' : 'SQL Server · Dapr · Mailpit'}>
+              <i /> {DEMO ? 'Browser demo' : 'Local services'}
+              <small>{DEMO ? 'Runs in this browser tab' : 'SQL Server · Dapr · Mailpit'}</small>
+            </span>
+            <button type="button" className="avatar" title="Demo investigator">AV</button>
+          </div>
         </div>
       </header>
 
-      <div className="workspace">
-        <aside className="sidebar">
-          <div className="side-label">Workspace</div>
-          <button type="button" className={`nav-link ${page === 'dashboard' ? 'active' : ''}`} onClick={() => changePage('dashboard')}>
-            <span className="nav-icon"><Icon name="queue" /></span> Investigator queue
-            {dashboard && <span className="nav-count">{dashboard.openInvestigations}</span>}
-          </button>
-          <button type="button" className={`nav-link ${page === 'submit' ? 'active' : ''}`} onClick={() => changePage('submit')}>
-            <span className="nav-icon"><Icon name="plus" /></span> File a claim
-          </button>
-          {DEMO && (
-            <button type="button" className={`nav-link ${page === 'inbox' ? 'active' : ''}`} onClick={() => changePage('inbox')}>
-              <span className="nav-icon"><Icon name="mail" /></span> Demo inbox
-              <DemoInboxCount />
-            </button>
-          )}
-          <div className="sidebar-footer">
-            <span className="online-dot" /> {DEMO ? 'Browser demo' : 'Local services'}
-            <small>{DEMO ? 'Runs in this browser tab' : 'SQL Server · Dapr · Mailpit'}</small>
-          </div>
-        </aside>
+      <section className="main-content">
+        {error && <Banner key={`e${error.id}`} kind="error" onDismiss={() => setErrorState(null)}>{error.text}</Banner>}
+        {notice && <Banner key={`n${notice.id}`} kind="success" onDismiss={() => setNoticeState(null)}>{notice.text}</Banner>}
 
-        <section className="main-content">
-          {error && <Banner key={`e${error.id}`} kind="error" onDismiss={() => setErrorState(null)}>{error.text}</Banner>}
-          {notice && <Banner key={`n${notice.id}`} kind="success" onDismiss={() => setNoticeState(null)}>{notice.text}</Banner>}
-
-          {DEMO && page === 'inbox' ? (
-            <DemoInbox />
-          ) : page === 'dashboard' ? (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">Overview <span> / </span> Investigations</div>
-                  <h1>Investigator workspace</h1>
-                  <p>Review claims, understand risk signals, and decide what needs a closer look.</p>
-                </div>
-                <button type="button" className="button button-primary" onClick={() => changePage('submit')}><Icon name="plus" /> File a claim</button>
+        {DEMO && page === 'inbox' ? (
+          <DemoInbox />
+        ) : page === 'dashboard' ? (
+          <>
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">Overview <span> / </span> Investigations</div>
+                <h1>Investigator workspace</h1>
+                <p>Review claims, understand risk signals, and decide what needs a closer look.</p>
               </div>
+              <button type="button" className="button button-primary" onClick={() => changePage('submit')}><Icon name="plus" /> File a claim</button>
+            </div>
 
-              <DemoControls busy={busy} onReset={resetDemo} />
+            <DemoControls busy={busy} onReset={resetDemo} />
 
+            <Overview dashboard={dashboard} claims={claims} selectedId={claimId} onOpen={(id) => void openClaim(id)} />
+
+            <div className="desk">
               <InvestigatorQueue
-                dashboard={dashboard}
                 claims={claims}
                 selectedId={claimId}
                 search={search}
@@ -238,31 +238,39 @@ function App() {
                 onOpen={(id) => void openClaim(id)}
               />
 
-              {selectedClaim && claimId !== undefined && (
-                <ClaimPanel
-                  key={claimId}
-                  claim={selectedClaim}
-                  investigators={investigators}
-                  busy={busy}
-                  onClose={() => setSelectedClaim(null)}
-                  onAssign={(investigatorId) => void performAction(claimId, `/api/claims/${claimId}/assign`, { investigatorId }, 'Investigator assignment updated.')}
-                  onStatus={(status) => void performAction(claimId, `/api/claims/${claimId}/status`, { status }, `Claim moved to ${humanizeStatus(status).toLowerCase()}.`)}
-                  onResolve={(outcome, notes) => void performAction(claimId, `/api/claims/${claimId}/resolve`, { outcome, notes }, `Claim ${outcome.toLowerCase()}.`)}
-                  onReview={(accepted, notes) => void performAction(claimId, `/api/claims/${claimId}/justification-review`, { accepted, notes }, accepted ? 'Late-filing justification accepted and score recalculated.' : 'Late-filing justification was not accepted.')}
-                />
-              )}
-            </>
-          ) : DEMO ? null : (
-            <ClaimForm policies={policies} onBack={() => changePage('dashboard')} onSubmitted={claimSubmitted} />
-          )}
-          {/* Demo only: the form stays mounted while the Demo inbox is open, so a half-filled claim survives reading the code. */}
-          {DEMO && (page === 'submit' || formOpened) && (
-            <div hidden={page !== 'submit'}>
-              <ClaimForm policies={policies} onBack={() => changePage('dashboard')} onSubmitted={claimSubmitted} />
+              <div className="desk-detail">
+                {selectedClaim && claimId !== undefined ? (
+                  <ClaimPanel
+                    key={claimId}
+                    claim={selectedClaim}
+                    investigators={investigators}
+                    busy={busy}
+                    onClose={() => setSelectedClaim(null)}
+                    onAssign={(investigatorId) => void performAction(claimId, `/api/claims/${claimId}/assign`, { investigatorId }, 'Investigator assignment updated.')}
+                    onStatus={(status) => void performAction(claimId, `/api/claims/${claimId}/status`, { status }, `Claim moved to ${humanizeStatus(status).toLowerCase()}.`)}
+                    onResolve={(outcome, notes) => void performAction(claimId, `/api/claims/${claimId}/resolve`, { outcome, notes }, `Claim ${outcome.toLowerCase()}.`)}
+                    onReview={(accepted, notes) => void performAction(claimId, `/api/claims/${claimId}/justification-review`, { accepted, notes }, accepted ? 'Late-filing justification accepted and score recalculated.' : 'Late-filing justification was not accepted.')}
+                  />
+                ) : (
+                  <div className="detail-empty">
+                    <div className="detail-empty-bar" aria-hidden="true"><span /><span /><span /><i /></div>
+                    <h2>No claim open</h2>
+                    <p>Select a claim in the queue or a dot in the chart to see why it scored, its evidence and the actions available.</p>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
-        </section>
-      </div>
+          </>
+        ) : DEMO ? null : (
+          <ClaimForm policies={policies} onBack={() => changePage('dashboard')} onSubmitted={claimSubmitted} />
+        )}
+        {/* Demo only: the form stays mounted while the Demo inbox is open, so a half-filled claim survives reading the code. */}
+        {DEMO && (page === 'submit' || formOpened) && (
+          <div hidden={page !== 'submit'}>
+            <ClaimForm policies={policies} onBack={() => changePage('dashboard')} onSubmitted={claimSubmitted} />
+          </div>
+        )}
+      </section>
     </main>
   )
 }

@@ -1,6 +1,7 @@
 import { humanizeStatus } from '../lib/format'
 import { Children, cloneElement, isValidElement, useEffect, useRef, type ReactElement, type ReactNode } from 'react'
 import { Icon } from './icons'
+import { riskOf } from '../lib/risk'
 
 export function Metric({ label, value, detail, emphasis = false }: { label: string; value: string | number; detail: string; emphasis?: boolean }) {
   return (
@@ -14,7 +15,7 @@ export function Metric({ label, value, detail, emphasis = false }: { label: stri
 
 /** Score as a figure plus a thin meter with a tick at the 75-point alert threshold. */
 export function ScoreBadge({ score, large = false }: { score: number; large?: boolean }) {
-  const risk = score > 75 ? 'high' : score >= 60 ? 'watch' : 'low'
+  const risk = riskOf(score)
   const fill = Math.min(100, Math.max(0, score))
   return (
     <span className={`score-badge ${risk} ${large ? 'large' : ''}`}>

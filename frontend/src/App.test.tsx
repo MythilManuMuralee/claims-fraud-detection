@@ -138,7 +138,7 @@ describe('App navigation and submission', () => {
       'GET /api/antiforgery/token': { requestToken: 't' },
       'POST /api/claims': { status: 201, body: { reference: 'CLM-0042', receiptEmailSent: true } },
     })
-    await user.click(within(document.querySelector('aside')!).getByRole('button', { name: /file a claim/i }))
+    await user.click(within(screen.getByRole('navigation', { name: 'Workspace' })).getByRole('button', { name: /file a claim/i }))
     expect(await screen.findByRole('heading', { name: 'File a claim' })).toBeInTheDocument()
     const before = calls.filter((call) => call.key === 'GET /api/dashboard').length
     const el = (id: string) => document.getElementById(id) as HTMLInputElement

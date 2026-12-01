@@ -125,7 +125,7 @@ function ClaimFormInner({ policies, onBack, onSubmitted }: Props) {
     try {
       await request('/api/otp/send', { method: 'POST', body: JSON.stringify({ email }) })
       setOtpSent(true)
-      showBanner({ kind: 'success', message: DEMO ? 'Verification code sent. Open the Demo inbox in the sidebar to read it.' : 'Verification code sent. Check the local Mailpit inbox to retrieve it.' })
+      showBanner({ kind: 'success', message: DEMO ? 'Verification code sent. Open the Demo inbox in the top bar to read it.' : 'Verification code sent. Check the local Mailpit inbox to retrieve it.' })
     } catch (caught) {
       if (caught instanceof ApiRequestError && Object.keys(caught.fieldErrors).length) {
         const { fields, general } = mapServerErrors(caught.fieldErrors)

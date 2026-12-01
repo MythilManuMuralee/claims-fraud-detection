@@ -17,7 +17,7 @@ export function DemoBanner() {
   )
 }
 
-/** Unread count for the sidebar link. */
+/** Unread count for the Demo inbox link in the top bar. */
 export function DemoInboxCount({ backend }: { backend?: DemoBackend }) {
   const unread = useDemoBackend(backend).unreadCount()
   return unread > 0 ? <span className="nav-count" aria-label={`${unread} unread`}>{unread}</span> : null
