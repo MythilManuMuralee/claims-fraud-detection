@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+TestResults/
+coverage/
+*.user
+.vs/
+App_Data/
+
+# Frontend
+node_modules/
+dist/
+
+# Demo script logs
+logs/
+
+# Local environment and editor files
+.env*
+.vscode/
+.idea/
+*.log
+*.tsbuildinfo

@@ -1,0 +1,26 @@
+# Local infrastructure for the demo.
+#
+# Redis is intentionally NOT defined here: `dapr init` already runs a `dapr_redis` container on
+# localhost:6379 and dapr/components/pubsub.yaml points at it. Defining a second Redis on the same
+# port would clash with it.
+#
+#   docker compose up -d mailpit            # SMTP on 1025, web UI and API on http://localhost:8025
+#   docker compose --profile sql up -d      # optional SQL Server 2022 on 1433 (no SQL Express installed)
+services:
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  # Only for machines without SQL Server Express. Start with: docker compose --profile sql up -d sqlserver
+  # Then run the API with:
+  #   ConnectionStrings__Claims="Server=localhost,1433;Database=ClaimsFraudDemo;User Id=sa;Password=Claims_Demo_Passw0rd!;TrustServerCertificate=True;MultipleActiveResultSets=true"
+  sqlserver:
+    profiles: ["sql"]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Claims_Demo_Passw0rd!"
+    ports:
+      - "1433:1433"

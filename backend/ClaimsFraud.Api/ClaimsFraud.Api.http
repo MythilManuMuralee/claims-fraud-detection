@@ -1,0 +1,126 @@
+@host = http://localhost:5071
+
+### Health
+GET {{host}}/api/health
+
+### Active policies (add ?includeInactive=true to include the lapsed demo policy AU1234567896)
+GET {{host}}/api/policies
+
+### Investigators (username, name, email)
+GET {{host}}/api/investigators
+
+### Dashboard summary
+GET {{host}}/api/dashboard
+
+### Claims queue (optional: status, highRiskOnly, search)
+GET {{host}}/api/claims?highRiskOnly=true
+
+### Claim detail, including fraud flags, documents, duplicate attempts and status history
+GET {{host}}/api/claims/1
+
+### Antiforgery token (the response also sets the antiforgery cookie; send both with POST /api/claims)
+GET {{host}}/api/antiforgery/token
+
+### Send a one-time code (limited to 5 per minute per client; the code arrives in Mailpit at http://localhost:8025)
+POST {{host}}/api/otp/send
+Content-Type: application/json
+
+{ "email": "aarav.demo@example.test" }
+
+### Submit a claim (multipart form). Replace the token, cookie and OTP values first.
+POST {{host}}/api/claims
+X-CSRF-TOKEN: <requestToken from /api/antiforgery/token>
+Cookie: <antiforgery cookie from /api/antiforgery/token>
+Content-Type: multipart/form-data; boundary=----claims
+
+------claims
+Content-Disposition: form-data; name="PolicyNumber"
+
+HM1234567892
+------claims
+Content-Disposition: form-data; name="PolicyType"
+
+Home
+------claims
+Content-Disposition: form-data; name="ClaimType"
+
+Theft
+------claims
+Content-Disposition: form-data; name="NatureOfClaim"
+
+Theft
+------claims
+Content-Disposition: form-data; name="IncidentDate"
+
+2026-11-20
+------claims
+Content-Disposition: form-data; name="IncidentTime"
+
+12:00
+------claims
+Content-Disposition: form-data; name="IncidentLocation"
+
+Mumbai
+------claims
+Content-Disposition: form-data; name="IncidentDescription"
+
+Items were stolen from the insured home while we were away.
+------claims
+Content-Disposition: form-data; name="RequestedAmount"
+
+50000
+------claims
+Content-Disposition: form-data; name="ClaimantIsPolicyholder"
+
+true
+------claims
+Content-Disposition: form-data; name="ClaimantEmail"
+
+kavya.demo@example.test
+------claims
+Content-Disposition: form-data; name="ClaimantPhone"
+
+9876543214
+------claims
+Content-Disposition: form-data; name="OtpCode"
+
+<six digit code from Mailpit>
+------claims
+Content-Disposition: form-data; name="AccuracyConfirmed"
+
+true
+------claims
+Content-Disposition: form-data; name="DataSharingConsent"
+
+true
+------claims--
+
+### Download a claim document
+GET {{host}}/api/claims/1/documents/1
+
+### Assign an investigator
+POST {{host}}/api/claims/1/assign
+Content-Type: application/json
+
+{ "investigatorId": 2 }
+
+### Change status (Submitted/QueuedForInvestigation -> UnderInvestigation <-> AwaitingInformation)
+POST {{host}}/api/claims/1/status
+Content-Type: application/json
+
+{ "status": "UnderInvestigation" }
+
+### Review a late-filing justification (accepted true clears FD005 and rescores; false is recorded only)
+POST {{host}}/api/claims/2/justification-review
+Content-Type: application/json
+
+{ "accepted": false, "notes": "No supporting evidence was provided." }
+
+### Resolve a claim (Approved, Rejected or Withdrawn)
+POST {{host}}/api/claims/1/resolve
+Content-Type: application/json
+
+{ "outcome": "Rejected", "notes": "The police report could not be verified." }
+
+### Reset synthetic demo data (Development only)
+POST {{host}}/api/demo/reset

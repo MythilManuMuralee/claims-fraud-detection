@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <!-- Generated EF migrations, the design-time factory and the host entry points are not unit-testable logic. -->
+          <ExcludeByFile>**/Migrations/**/*.cs,**/ClaimsDbContextFactory.cs,**/ClaimsFraud.Api/Program.cs,**/ClaimsFraud.NotificationWorker/Program.cs</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
