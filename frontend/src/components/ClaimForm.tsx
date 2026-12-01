@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ApiRequestError, errorMessage, request } from '../api/client'
+import { ApiRequestError, DEMO, errorMessage, request } from '../api/client'
 import { formatDate, localDateString, money, naturesFor } from '../lib/format'
 import {
   isValidEmail,
@@ -124,7 +124,7 @@ function ClaimFormInner({ policies, onBack, onSubmitted }: Props) {
     try {
       await request('/api/otp/send', { method: 'POST', body: JSON.stringify({ email }) })
       setOtpSent(true)
-      showBanner({ kind: 'success', message: 'Verification code sent. Check the local Mailpit inbox to retrieve it.' })
+      showBanner({ kind: 'success', message: DEMO ? 'Verification code sent. Open the Demo inbox in the sidebar to read it.' : 'Verification code sent. Check the local Mailpit inbox to retrieve it.' })
     } catch (caught) {
       if (caught instanceof ApiRequestError && Object.keys(caught.fieldErrors).length) {
         const { fields, general } = mapServerErrors(caught.fieldErrors)
@@ -342,7 +342,7 @@ function ClaimFormInner({ policies, onBack, onSubmitted }: Props) {
               <Field label="Email verification code" name="OtpCode" required error={err('OtpCode')}><input name="OtpCode" inputMode="numeric" maxLength={6} placeholder="6-digit code" /></Field>
               <button type="button" className="button button-secondary otp-button" onClick={() => void sendOtp()} disabled={busy}>{otpSent ? 'Send a new code' : 'Send verification code'}</button>
             </div>
-            {otpSent && <p className="field-hint">Code expires in 10 minutes. Local demo emails appear in Mailpit.</p>}
+            {otpSent && <p className="field-hint">Code expires in 10 minutes. {DEMO ? 'Demo emails appear in the Demo inbox.' : 'Local demo emails appear in Mailpit.'}</p>}
             <CheckRow name="AccuracyConfirmed" title="I confirm the information is accurate and complete." error={err('AccuracyConfirmed')} />
             <CheckRow name="DataSharingConsent" title="I consent to the data checks needed to assess this claim." error={err('DataSharingConsent')} />
           </FormSection>
@@ -352,7 +352,7 @@ function ClaimFormInner({ policies, onBack, onSubmitted }: Props) {
         <aside className="form-aside">
           <div className="aside-card score-explainer"><span className="aside-icon">◉</span><h3>How risk scoring works</h3><p>Each fired rule adds its weight to the total. The score is a review priority, not a probability of fraud.</p><div className="threshold"><span>Investigator alert threshold</span><strong>&gt; 75</strong></div><small>Claims above 75 points trigger an email alert within five minutes.</small></div>
           <div className="aside-card"><span className="aside-icon violet">▤</span><h3>Evidence checklist</h3><ul><li>Incident and claimant details</li><li>Policy-specific evidence uploads</li><li>One-time email verification</li><li>Accuracy and data consent</li></ul></div>
-          <div className="aside-card privacy-note"><span className="aside-icon">⌑</span><div><strong>Secure demo storage</strong><p>Files are stored locally; emails are captured by Mailpit. No real notifications are sent.</p></div></div>
+          <div className="aside-card privacy-note"><span className="aside-icon">⌑</span><div><strong>Secure demo storage</strong><p>{DEMO ? 'Only file names and sizes are kept, in this browser; emails go to the Demo inbox. No real notifications are sent.' : 'Files are stored locally; emails are captured by Mailpit. No real notifications are sent.'}</p></div></div>
         </aside>
       </div>
     </>

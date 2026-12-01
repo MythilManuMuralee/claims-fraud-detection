@@ -3,9 +3,15 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  // The browser demo (`vite build --mode demo`) is published to GitHub Pages under /<repository>/ and written to dist-demo.
+  // Every other mode keeps the default base and output folder.
+  base: mode === 'demo' ? '/claims-fraud-detection/' : '/',
+  build: mode === 'demo' ? { outDir: 'dist-demo' } : undefined,
   server: {
+    // The demo imports backend/ClaimsFraud.Api/Config/fraud-rules.json, which sits outside the frontend folder.
+    fs: { allow: ['..'] },
     // GitHub Codespaces serves the app from https://<name>-5173.app.github.dev. Vite rejects unknown Host headers
     // unless they are listed here. A leading dot also matches every subdomain.
     allowedHosts: ['.app.github.dev'],
@@ -24,4 +30,4 @@ export default defineConfig({
       reporter: ['text', 'html'],
     },
   },
-})
+}))

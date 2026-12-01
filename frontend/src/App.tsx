@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
-import { errorMessage, request } from './api/client'
+import { DEMO, errorMessage, request } from './api/client'
 import ClaimForm from './components/ClaimForm'
 import ClaimPanel from './components/ClaimPanel'
 import { DemoControls, InvestigatorQueue } from './components/InvestigatorQueue'
+import { DemoBanner, DemoInbox, DemoInboxCount } from './demo/DemoUi'
 import { Banner } from './components/ui'
 import { humanizeStatus } from './lib/format'
 import type { ClaimDetail, ClaimSummary, Dashboard, Investigator, Policy } from './types'
@@ -14,7 +15,8 @@ const QUEUED_ALERT = 'Queued for email'
 const ALERT_POLL_MS = 4000
 
 function App() {
-  const [page, setPage] = useState<'dashboard' | 'submit'>('dashboard')
+  const [page, setPage] = useState<'dashboard' | 'submit' | 'inbox'>('dashboard')
+  const [formOpened, setFormOpened] = useState(false)
   const [policies, setPolicies] = useState<Policy[]>([])
   const [investigators, setInvestigators] = useState<Investigator[]>([])
   const [dashboard, setDashboard] = useState<Dashboard | null>(null)
@@ -69,9 +71,10 @@ function App() {
   }, [loadWorkspace])
 
   /** Switching views drops the previous view's banners so a stale success message never lingers. */
-  const changePage = (next: 'dashboard' | 'submit') => {
+  const changePage = (next: 'dashboard' | 'submit' | 'inbox') => {
     setErrorState(null)
     setNoticeState(null)
+    if (next === 'submit') setFormOpened(true)
     setPage(next)
   }
 
@@ -143,7 +146,11 @@ function App() {
       await request('/api/demo/reset', { method: 'POST' })
       setSelectedClaim(null)
       await refreshWorkspace()
-      setNotice('Synthetic demo claims restored. Mailpit is not cleared; old emails may reuse claim references.')
+      setNotice(
+        DEMO
+          ? 'Sample claims restored and the Demo inbox cleared.'
+          : 'Synthetic demo claims restored. Mailpit is not cleared; old emails may reuse claim references.',
+      )
     } catch (caught) {
       setError(errorMessage(caught, 'Could not reset the demo data.'))
     } finally {
@@ -165,6 +172,7 @@ function App() {
 
   return (
     <main className="app-shell">
+      {DEMO && <DemoBanner />}
       <header className="topbar">
         <a className="brand" href="/" onClick={(event) => event.preventDefault()} aria-label="ClaimAssist home">
           <span className="brand-mark">C</span>
@@ -186,14 +194,20 @@ function App() {
           <button type="button" className={`nav-link ${page === 'submit' ? 'active' : ''}`} onClick={() => changePage('submit')}>
             <span className="nav-icon">＋</span> File a claim
           </button>
+          {DEMO && (
+            <button type="button" className={`nav-link ${page === 'inbox' ? 'active' : ''}`} onClick={() => changePage('inbox')}>
+              <span className="nav-icon">✉</span> Demo inbox
+              <DemoInboxCount />
+            </button>
+          )}
           <div className="sidebar-note">
             <div className="note-icon">i</div>
             <strong>Explainable by design</strong>
             <p>Every risk score shows the exact rules and evidence behind it.</p>
           </div>
           <div className="sidebar-footer">
-            <span className="online-dot" /> Local services
-            <small>SQL Server · Dapr · Mailpit</small>
+            <span className="online-dot" /> {DEMO ? 'Browser demo' : 'Local services'}
+            <small>{DEMO ? 'Runs in this browser tab' : 'SQL Server · Dapr · Mailpit'}</small>
           </div>
         </aside>
 
@@ -201,7 +215,9 @@ function App() {
           {error && <Banner key={`e${error.id}`} kind="error" onDismiss={() => setErrorState(null)}>{error.text}</Banner>}
           {notice && <Banner key={`n${notice.id}`} kind="success" onDismiss={() => setNoticeState(null)}>{notice.text}</Banner>}
 
-          {page === 'dashboard' ? (
+          {DEMO && page === 'inbox' ? (
+            <DemoInbox />
+          ) : page === 'dashboard' ? (
             <>
               <div className="page-heading">
                 <div>
@@ -240,8 +256,14 @@ function App() {
                 />
               )}
             </>
-          ) : (
+          ) : DEMO ? null : (
             <ClaimForm policies={policies} onBack={() => changePage('dashboard')} onSubmitted={claimSubmitted} />
+          )}
+          {/* Demo only: the form stays mounted while the Demo inbox is open, so a half-filled claim survives reading the code. */}
+          {DEMO && (page === 'submit' || formOpened) && (
+            <div hidden={page !== 'submit'}>
+              <ClaimForm policies={policies} onBack={() => changePage('dashboard')} onSubmitted={claimSubmitted} />
+            </div>
           )}
         </section>
       </div>

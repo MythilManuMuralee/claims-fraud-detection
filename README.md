@@ -2,6 +2,10 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/MythilManuMuralee/claims-fraud-detection?quickstart=1)
 
+Live browser demo: https://mythilmanumuralee.github.io/claims-fraud-detection/
+
+The live demo runs the same fraud rules (`fraud-rules.json`) and validation entirely in your browser, with sample data and a built-in Demo inbox in place of Mailpit. It is not the full application: the .NET API, SQL Server, Dapr and the email worker run only from this repository (see [Quick start](#quick-start)).
+
 ClaimAssist is a claims intake and fraud-detection demo built for the Claims Fraud Detection hackathon brief. A policyholder submits a claim through a four-section form, the .NET API scores it against eight configurable fraud rules, and claims scoring above 75 are emailed to an investigator through Dapr pub/sub. Investigators work from a queue that lists every claim with the rules that fired and the reason for each.
 
 The problem it addresses: insurers receive claims that look valid on the surface but match known fraud patterns (duplicates, odd-hour incidents, claims shortly after a policy starts, unverifiable police reports). Checking these by hand is slow and inconsistent. ClaimAssist applies the same rules to every claim, shows the reasons, and alerts an investigator within the five-minute target in the brief.
@@ -30,6 +34,15 @@ bash scripts/stop-demo.sh       # stops them, Mailpit and SQL Server
 In a codespace the script sets `Frontend__BaseUrl` and `Frontend__Origins__0` to the forwarded `https://<codespace-name>-5173.app.github.dev` address, so the links in alert emails and the CORS setting match the browser address. The demo walkthrough below applies unchanged; use the forwarded URLs in place of `http://localhost:5173` and `http://localhost:8025`.
 
 Codespaces usage counts against the monthly included quota of the GitHub account that owns the codespace, and a running codespace uses that quota until it stops. See [GitHub Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces). Stop or delete the codespace when finished.
+
+## Browser demo (GitHub Pages)
+
+The Pages site is the normal React client built in demo mode, with an in-browser implementation of the API in `frontend/src/demo/` in place of the .NET API.
+
+- Build: `cd frontend; npm run build:demo` (that is `vite build --mode demo`). It uses the base path `/claims-fraud-detection/` and writes `frontend/dist-demo/`. `npm run build` and `npm run dev` are unchanged and contain none of the demo code. Preview the demo build with `npx vite preview --mode demo`.
+- Backend: `src/api/client.ts` sends every request to `src/demo/backend.ts` when the mode is `demo`. The backend imports `backend/ClaimsFraud.Api/Config/fraud-rules.json` directly and derives its thresholds the same way as `FraudRulesOptions`. It ports scoring (FD001 to FD008, alert strictly above 75), the server validation messages, required documents, OTP (6 digits, 10 minutes, 5 attempts, 5 codes per minute), the one-active-claim-per-incident 409, investigator actions and the dashboard. The seed data is the data of `DemoDataSeeder.cs`, and its scores come from the demo scoring code. "Today" is the Asia/Kolkata date, as on the server.
+- Differences from the full application: state is kept in the browser's `localStorage` (key `claimassist-demo-state-v1`), so it is private to each browser and Reset restores the sample data and empties the Demo inbox. Emails (OTP, receipt, high-risk alert) appear in the Demo inbox page instead of Mailpit. Uploaded documents are recorded by file name and size only. The inactive policy `AU1234567896` is listed in the claim form so the inactive-policy message can be reached from the form.
+- Deployment: `.github/workflows/pages.yml` runs the frontend tests and `npm run build:demo` on every push to `main`, then publishes `frontend/dist-demo` with GitHub Pages. In the repository settings, set Pages source to "GitHub Actions".
 
 ## Deliverables
 
@@ -233,7 +246,7 @@ Measured on this machine on 2026-12-02:
 | Suite | Tests | Coverage |
 |---|---|---|
 | Backend (xUnit, coverlet) | 217 passed, 0 failed | Lines: ClaimsFraud.Api 94.7%, NotificationWorker 84.8%, Contracts 100%. Branches: Api 83.0%, NotificationWorker 71.0% |
-| Frontend (Vitest, v8) | 73 passed | Statements 95.87%, branches 92.56%, functions 93.19%, lines 97.27% |
+| Frontend (Vitest, v8, includes the browser-demo backend) | 135 passed | Statements 97.82%, branches 91.49%, functions 95.82%, lines 98.51% |
 
 `backend/ClaimsFraud.Tests/coverlet.runsettings` excludes EF migrations, the design-time DbContext factory and the two `Program.cs` entry points, because they are generated or host wiring rather than testable logic. The optional DNS email-domain resolver (off by default) is marked `[ExcludeFromCodeCoverage]` because it needs live DNS. The coverage report is written to `backend/ClaimsFraud.Tests/TestResults/<guid>/coverage.cobertura.xml`.
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { API } from '../api/client'
+import { API, DEMO } from '../api/client'
 import { formatBytes, formatDate, formatDateTime, formatTime, humanizeAction, humanizeStatus, money } from '../lib/format'
 import type { ClaimDetail, Investigator, StatusHistoryEntry } from '../types'
 import { Fact, ScoreBadge, StatusBadge } from './ui'
@@ -70,7 +70,7 @@ export default function ClaimPanel({ claim, investigators, busy, onClose, onAssi
           <div className="detail-section">
             <h3>Submitted documents</h3>
             {claim.documents.length ? claim.documents.map((document) => (
-              <a className="document-row" key={document.id} href={`${API}/api/claims/${summary.id}/documents/${document.id}`} target="_blank" rel="noreferrer">
+              <a className="document-row" key={document.id} {...(DEMO ? {} : { href: `${API}/api/claims/${summary.id}/documents/${document.id}`, target: '_blank', rel: 'noreferrer' })}>
                 <span className="file-icon">▤</span><span>{document.originalFileName}<small>{document.purpose} · {formatBytes(document.sizeBytes)}</small></span><b>↗</b>
               </a>
             )) : <p className="muted">No documents uploaded for this sample claim.</p>}

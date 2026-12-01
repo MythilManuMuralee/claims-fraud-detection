@@ -246,4 +246,4 @@ Changes made in the post-build phase:
 - Running it: Redis removed from Docker Compose (Dapr provides it), Mailpit pinned, optional SQL Server container, `global.json`, `.gitignore`, `scripts/start-demo.ps1` and `scripts/stop-demo.ps1`, and a rewritten README.
 - Documents: `docs/brief.md`, this file and `docs/copilot-capabilities.md`.
 
-Final measured results (2026-12-02): 217 backend tests and 73 frontend tests pass. Backend line coverage is 94.7% for the API, 84.8% for the notification worker and 100% for the contracts project; frontend line coverage is 97.27%. A final end-to-end run confirmed that a high-risk claim produces an alert email within seconds.
+Final measured results (2026-12-02): 217 backend tests and 135 frontend tests pass (the frontend count includes the browser demo published on GitHub Pages, also added in this phase). Backend line coverage is 94.7% for the API, 84.8% for the notification worker and 100% for the contracts project; frontend line coverage is 98.51%. A final end-to-end run confirmed that a high-risk claim produces an alert email within seconds.

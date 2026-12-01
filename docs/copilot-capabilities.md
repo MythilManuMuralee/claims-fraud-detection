@@ -77,7 +77,7 @@ What it is: generating unit tests and measuring coverage.
 
 How it was used here: the test project contains scoring, validator, OTP, document storage, police-report verifier and API endpoint tests. Copilot's 18:05 UTC summary reported 42 passing tests and 85.1% backend API line coverage (QA later measured 1613 of 1896 lines, also 85.1%), against the brief's 80% target. The coverage scope was agreed in the design interview (Q24): backend application and domain code, excluding generated code. Scoring boundaries (exactly 60 days, 0.9, 90 days, 75) were agreed in Q19 so they could be tested.
 
-Limits observed: the 85.1% figure is for the backend API project, not for the notification worker or the frontend. The frontend has a build and lint check but no unit tests were reported. The final test suite (about 200 backend tests and 65 frontend tests) and the final coverage figures in the README were produced in the post-build phase with Claude Code, not in this session.
+Limits observed: the 85.1% figure is for the backend API project, not for the notification worker or the frontend. The frontend has a build and lint check but no unit tests were reported. The final test suite (217 backend tests and 135 frontend tests) and the final coverage figures in the README were produced in the post-build phase with Claude Code, not in this session.
 
 ### Debugging from logs and QA
 
