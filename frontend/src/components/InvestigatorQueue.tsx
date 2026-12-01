@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatDate } from '../lib/format'
 import type { ClaimSummary, Dashboard } from '../types'
+import { Icon } from './icons'
 import { Metric, ScoreBadge, StatusBadge } from './ui'
 
 type QueueProps = {
@@ -19,31 +20,31 @@ export function InvestigatorQueue({ dashboard, claims, selectedId, search, highR
   return (
     <>
       <div className="metric-grid">
-        <Metric label="Total claims" value={dashboard?.totalClaims ?? 0} icon="▤" detail="All recorded submissions" />
-        <Metric label="High risk" value={dashboard?.highRiskClaims ?? 0} icon="⚑" detail="Score above 75 points" tone="orange" />
-        <Metric label="Open investigations" value={dashboard?.openInvestigations ?? 0} icon="◷" detail="Awaiting review or resolution" tone="blue" />
-        <Metric label="Average score" value={`${dashboard?.averageScore ?? 0}`} icon="◉" detail="Points, not a probability" tone="purple" />
+        <Metric label="Total claims" value={dashboard?.totalClaims ?? 0} detail="All recorded submissions" />
+        <Metric label="High risk" value={dashboard?.highRiskClaims ?? 0} detail="Score above 75 points" emphasis />
+        <Metric label="Open investigations" value={dashboard?.openInvestigations ?? 0} detail="Awaiting review or resolution" />
+        <Metric label="Average score" value={`${dashboard?.averageScore ?? 0}`} detail="Points, not a probability" />
       </div>
 
       <section className="queue-card">
         <div className="section-heading">
           <div><h2>Claims queue</h2><p>Prioritized by explainable fraud score</p></div>
-          <button type="button" className="button button-quiet" onClick={onRefresh}>↻ Refresh</button>
+          <button type="button" className="button button-quiet" onClick={onRefresh}><Icon name="refresh" /> Refresh</button>
         </div>
         <div className="filters">
-          <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search reference, policy, claimant" aria-label="Search claims" /></label>
+          <label className="search-box"><Icon name="search" /><input value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search reference, policy, claimant" aria-label="Search claims" /></label>
           <label className="check-filter"><input type="checkbox" checked={highRiskOnly} onChange={(event) => onHighRiskOnly(event.target.checked)} /> High risk only</label>
         </div>
         <div className="table-wrap">
           <table className="claims-table">
-            <thead><tr><th>CLAIM</th><th>CLAIMANT / POLICY</th><th>INCIDENT</th><th>SCORE</th><th>STATUS</th><th>ALERT</th></tr></thead>
+            <thead><tr><th>Claim</th><th>Claimant / policy</th><th>Incident</th><th className="score-col">Score</th><th>Status</th><th>Alert</th></tr></thead>
             <tbody>
               {claims.map((claim) => (
                 <tr key={claim.id} className={selectedId === claim.id ? 'selected-row' : ''} onClick={() => onOpen(claim.id)}>
                   <td><button type="button" className="claim-reference" onClick={(event) => { event.stopPropagation(); onOpen(claim.id) }}>{claim.reference}<small>{claim.claimType}</small></button></td>
                   <td>{claim.claimantName}<small className="sub-cell">{claim.policyNumber} · {claim.policyType}</small></td>
                   <td>{formatDate(claim.incidentDate)}<small className="sub-cell">{claim.incidentLocation}</small></td>
-                  <td><ScoreBadge score={claim.fraudScore} /></td>
+                  <td className="score-col"><ScoreBadge score={claim.fraudScore} /></td>
                   <td><StatusBadge status={claim.status} /></td>
                   <td className="alert-cell"><span className={`alert-status ${claim.alertStatus.includes('Queued') ? 'alert-queued' : ''}`}>{claim.alertStatus}</span></td>
                 </tr>

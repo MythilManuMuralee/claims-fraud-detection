@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { API, DEMO } from '../api/client'
 import { formatBytes, formatDate, formatDateTime, formatTime, humanizeAction, humanizeStatus, money } from '../lib/format'
-import type { ClaimDetail, Investigator, StatusHistoryEntry } from '../types'
+import type { ClaimDetail, FraudFlag, Investigator, StatusHistoryEntry } from '../types'
+import { Icon } from './icons'
 import { Fact, ScoreBadge, StatusBadge } from './ui'
 
 type Props = {
@@ -23,6 +24,35 @@ function historyTitle(entry: StatusHistoryEntry) {
   return to ? humanizeStatus(to) : 'Status updated'
 }
 
+/**
+ * One bar of 100 points. Each active rule fills its share in firing order, so the bar reads like the score formula:
+ * the sum of weights, capped at 100. The tick marks the alert threshold at 75.
+ */
+function ContributionBar({ score, flags }: { score: number; flags: FraudFlag[] }) {
+  const risk = score > 75 ? 'high' : score >= 60 ? 'watch' : 'low'
+  const segments = flags
+    .filter((flag) => !flag.isCleared)
+    .reduce<{ key: string; ruleId: string; points: number; shown: number }[]>((list, flag) => {
+      const used = list.reduce((total, segment) => total + segment.shown, 0)
+      const points = Math.round(flag.weight * 100)
+      const shown = Math.max(0, Math.min(points, 100 - used))
+      return shown > 0 ? [...list, { key: `${flag.ruleId}-${flag.reason}`, ruleId: flag.ruleId, points, shown }] : list
+    }, [])
+  return (
+    <div className={`contribution ${risk}`} aria-hidden="true">
+      <div className="contribution-track">
+        {segments.map((segment) => (
+          <span className="contribution-segment" key={segment.key} style={{ width: `${segment.shown}%` }} title={`${segment.ruleId} +${segment.points}`}>
+            {segment.shown >= 9 ? segment.ruleId : ''}
+          </span>
+        ))}
+        <span className="contribution-tick" />
+      </div>
+      <div className="contribution-scale"><span>0</span><span className="contribution-threshold">75 alert</span><span>100</span></div>
+    </div>
+  )
+}
+
 export default function ClaimPanel({ claim, investigators, busy, onClose, onAssign, onStatus, onResolve, onReview }: Props) {
   const [assignee, setAssignee] = useState('')
   const [resolutionNotes, setResolutionNotes] = useState('')
@@ -35,8 +65,8 @@ export default function ClaimPanel({ claim, investigators, busy, onClose, onAssi
   return (
     <section className="detail-card" aria-label={`Claim ${summary.reference}`}>
       <div className="detail-header">
-        <div><div className="eyebrow">CLAIM DETAIL</div><h2>{summary.reference} <ScoreBadge score={summary.fraudScore} /></h2></div>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Close claim details">×</button>
+        <div><div className="eyebrow">Claim detail</div><h2>{summary.reference} <ScoreBadge score={summary.fraudScore} large /></h2></div>
+        <button type="button" className="icon-button" onClick={onClose} aria-label="Close claim details"><Icon name="close" /></button>
       </div>
       <div className="detail-grid">
         <div className="detail-main">
@@ -46,9 +76,10 @@ export default function ClaimPanel({ claim, investigators, busy, onClose, onAssi
             <Fact label="Incident" value={`${formatDate(summary.incidentDate)}${summary.incidentTime ? ` at ${formatTime(summary.incidentTime)}` : ''} · ${summary.incidentLocation}`} />
             <Fact label="Requested amount" value={`${money.format(claim.requestedAmount)} of ${money.format(claim.sumInsured)}`} />
           </div>
-          <div className="detail-description"><span className="detail-label">INCIDENT DESCRIPTION</span><p>{claim.incidentDescription}</p></div>
+          <div className="detail-description"><span className="detail-label">Incident description</span><p>{claim.incidentDescription}</p></div>
 
-          <div className="rules-heading"><div><h3>Why this score?</h3><p>Each active rule contributes points to the total.</p></div><span className="score-formula">SUM OF WEIGHTS × 100 · CAPPED AT 100</span></div>
+          <div className="rules-heading"><div><h3>Why this score?</h3><p>Each active rule contributes points to the total.</p></div><span className="score-formula">Sum of weights × 100, capped at 100</span></div>
+          {summary.flags.some((flag) => !flag.isCleared) && <ContributionBar score={summary.fraudScore} flags={summary.flags} />}
           <div className="rule-list">
             {summary.flags.length > 0 ? summary.flags.map((flag) => (
               <div className={`rule-item ${flag.isCleared ? 'cleared' : ''}`} key={`${flag.ruleId}-${flag.reason}`}>
@@ -63,7 +94,7 @@ export default function ClaimPanel({ claim, investigators, busy, onClose, onAssi
                     </small>
                   )}
                 </div>
-                <b>{flag.isCleared ? 'CLEARED' : `+${Math.round(flag.weight * 100)}`}</b>
+                <b>{flag.isCleared ? 'Cleared' : `+${Math.round(flag.weight * 100)}`}</b>
               </div>
             )) : <div className="no-rules">No fraud rules fired for this claim.</div>}
           </div>
@@ -71,7 +102,7 @@ export default function ClaimPanel({ claim, investigators, busy, onClose, onAssi
             <h3>Submitted documents</h3>
             {claim.documents.length ? claim.documents.map((document) => (
               <a className="document-row" key={document.id} {...(DEMO ? {} : { href: `${API}/api/claims/${summary.id}/documents/${document.id}`, target: '_blank', rel: 'noreferrer' })}>
-                <span className="file-icon">▤</span><span>{document.originalFileName}<small>{document.purpose} · {formatBytes(document.sizeBytes)}</small></span><b>↗</b>
+                <span className="file-icon"><Icon name="file" /></span><span>{document.originalFileName}<small>{document.purpose} · {formatBytes(document.sizeBytes)}</small></span><b className="document-open">{DEMO ? null : <Icon name="external" />}</b>
               </a>
             )) : <p className="muted">No documents uploaded for this sample claim.</p>}
           </div>
@@ -103,7 +134,7 @@ export default function ClaimPanel({ claim, investigators, busy, onClose, onAssi
 
         <aside className="investigator-actions">
           <div className="action-card">
-            <span className="detail-label">INVESTIGATION</span>
+            <span className="detail-label">Investigation</span>
             <StatusBadge status={summary.status} />
             <label className="field-label" htmlFor="assignee">Assigned investigator</label>
             <select id="assignee" value={assignee || assignedId || ''} onChange={(event) => setAssignee(event.target.value)}>
@@ -121,7 +152,7 @@ export default function ClaimPanel({ claim, investigators, busy, onClose, onAssi
           </div>
           {summary.flags.some((flag) => flag.ruleId === 'FD005' && !flag.isCleared) && (
             <form className="action-card review-card" onSubmit={(event) => { event.preventDefault(); onReview(true, reviewNotes) }}>
-              <span className="detail-label">LATE-FILING REVIEW</span>
+              <span className="detail-label">Late-filing review</span>
               <p>Accepting a valid explanation clears FD005 and recalculates the score.</p>
               <textarea value={reviewNotes} onChange={(event) => setReviewNotes(event.target.value)} placeholder="Investigator decision notes" aria-label="Late-filing decision notes" required />
               <button className="button button-secondary full-width" disabled={busy}>Accept justification</button>
@@ -130,14 +161,14 @@ export default function ClaimPanel({ claim, investigators, busy, onClose, onAssi
           )}
           {summary.status !== 'Resolved' && (
             <form className="action-card resolve-card" onSubmit={(event) => { event.preventDefault(); onResolve(outcome, resolutionNotes) }}>
-              <span className="detail-label">RESOLVE CLAIM</span>
+              <span className="detail-label">Resolve claim</span>
               <select value={outcome} onChange={(event) => setOutcome(event.target.value)} aria-label="Resolution outcome"><option>Approved</option><option>Rejected</option><option>Withdrawn</option></select>
               <textarea value={resolutionNotes} onChange={(event) => setResolutionNotes(event.target.value)} placeholder="Resolution rationale" aria-label="Resolution rationale" required />
               <button className="button button-dark full-width" disabled={busy}>Record decision</button>
             </form>
           )}
           {summary.status === 'Resolved' && <div className="resolved-note">Decision: <strong>{summary.resolutionOutcome}</strong><p>{claim.resolutionNotes}</p></div>}
-          <div className="alert-card"><span>✉</span><div><strong>Alert delivery</strong><small>{summary.alertStatus}</small></div></div>
+          <div className="alert-card"><span className="alert-icon"><Icon name="mail" /></span><div><strong>Alert delivery</strong><small>{summary.alertStatus}</small></div></div>
         </aside>
       </div>
     </section>

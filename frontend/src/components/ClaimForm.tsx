@@ -10,6 +10,7 @@ import {
   type FormValues,
 } from '../lib/validation'
 import type { Policy } from '../types'
+import { Icon } from './icons'
 import { Banner, CheckRow, Field, FormSection, UploadField } from './ui'
 
 type BannerState = {
@@ -190,8 +191,8 @@ function ClaimFormInner({ policies, onBack, onSubmitted }: Props) {
   return (
     <>
       <div className="page-heading form-heading">
-        <div><div className="eyebrow">CLAIM INTAKE <span> / </span> NEW SUBMISSION</div><h1>File a claim</h1><p>Provide incident details and the required evidence. Fraud checks run automatically.</p></div>
-        <button type="button" className="button button-quiet" onClick={onBack}>← Back to queue</button>
+        <div><div className="eyebrow">Claim intake <span> / </span> New submission</div><h1>File a claim</h1><p>Provide incident details and the required evidence. Fraud checks run automatically.</p></div>
+        <button type="button" className="button button-quiet" onClick={onBack}><Icon name="back" /> Back to queue</button>
       </div>
       {banner && (
         <Banner key={banner.id} kind={banner.kind} onDismiss={() => setBanner(null)}>
@@ -216,7 +217,7 @@ function ClaimFormInner({ policies, onBack, onSubmitted }: Props) {
                 {policies.map((policy) => <option key={policy.policyNumber} value={policy.policyNumber}>{policy.policyNumber} · {policy.policyholderName} ({policy.policyType})</option>)}
               </select>
             </Field>
-            {selectedPolicy && <div className="policy-summary"><span><small>POLICYHOLDER</small><strong>{selectedPolicy.policyholderName}</strong></span><span><small>INSURED PERSON</small><strong>{selectedPolicy.insuredPersonName}</strong></span><span><small>COVER</small><strong>{money.format(selectedPolicy.sumInsured)}</strong></span><span><small>VALID THROUGH</small><strong>{formatDate(selectedPolicy.endDate)}</strong></span></div>}
+            {selectedPolicy && <div className="policy-summary"><span><small>Policyholder</small><strong>{selectedPolicy.policyholderName}</strong></span><span><small>Insured person</small><strong>{selectedPolicy.insuredPersonName}</strong></span><span><small>Cover</small><strong>{money.format(selectedPolicy.sumInsured)}</strong></span><span><small>Valid through</small><strong>{formatDate(selectedPolicy.endDate)}</strong></span></div>}
             <div className="field-grid two">
               <Field label="Claim category" name="ClaimType" required error={err('ClaimType')}>
                 <select name="ClaimType" key={`type-${selectedPolicyNumber}`} defaultValue=""><option value="">Choose category</option>{selectedPolicy?.allowedClaimTypes.map((type) => <option key={type}>{type}</option>)}</select>
@@ -346,13 +347,13 @@ function ClaimFormInner({ policies, onBack, onSubmitted }: Props) {
             <CheckRow name="AccuracyConfirmed" title="I confirm the information is accurate and complete." error={err('AccuracyConfirmed')} />
             <CheckRow name="DataSharingConsent" title="I consent to the data checks needed to assess this claim." error={err('DataSharingConsent')} />
           </FormSection>
-          <div className="form-actions"><button type="button" className="button button-quiet" onClick={onBack}>Cancel</button><button type="submit" className="button button-primary" disabled={busy || !selectedPolicy}>{busy ? 'Submitting…' : 'Submit claim →'}</button></div>
+          <div className="form-actions"><button type="button" className="button button-quiet" onClick={onBack}>Cancel</button><button type="submit" className="button button-primary" disabled={busy || !selectedPolicy}>{busy ? 'Submitting…' : <>Submit claim <Icon name="forward" /></>}</button></div>
         </form>
 
         <aside className="form-aside">
-          <div className="aside-card score-explainer"><span className="aside-icon">◉</span><h3>How risk scoring works</h3><p>Each fired rule adds its weight to the total. The score is a review priority, not a probability of fraud.</p><div className="threshold"><span>Investigator alert threshold</span><strong>&gt; 75</strong></div><small>Claims above 75 points trigger an email alert within five minutes.</small></div>
-          <div className="aside-card"><span className="aside-icon violet">▤</span><h3>Evidence checklist</h3><ul><li>Incident and claimant details</li><li>Policy-specific evidence uploads</li><li>One-time email verification</li><li>Accuracy and data consent</li></ul></div>
-          <div className="aside-card privacy-note"><span className="aside-icon">⌑</span><div><strong>Secure demo storage</strong><p>{DEMO ? 'Only file names and sizes are kept, in this browser; emails go to the Demo inbox. No real notifications are sent.' : 'Files are stored locally; emails are captured by Mailpit. No real notifications are sent.'}</p></div></div>
+          <div className="aside-card score-explainer"><h3>How risk scoring works</h3><p>Each fired rule adds its weight to the total. The score is a review priority, not a probability of fraud.</p><div className="threshold"><span>Investigator alert threshold</span><strong>&gt; 75</strong></div><small>Claims above 75 points trigger an email alert within five minutes.</small></div>
+          <div className="aside-card"><h3>Evidence checklist</h3><ul><li>Incident and claimant details</li><li>Policy-specific evidence uploads</li><li>One-time email verification</li><li>Accuracy and data consent</li></ul></div>
+          <div className="aside-card privacy-note"><div><h3>Secure demo storage</h3><p>{DEMO ? 'Only file names and sizes are kept, in this browser; emails go to the Demo inbox. No real notifications are sent.' : 'Files are stored locally; emails are captured by Mailpit. No real notifications are sent.'}</p></div></div>
         </aside>
       </div>
     </>

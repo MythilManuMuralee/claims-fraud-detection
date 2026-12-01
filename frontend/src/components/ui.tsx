@@ -1,19 +1,28 @@
 import { humanizeStatus } from '../lib/format'
 import { Children, cloneElement, isValidElement, useEffect, useRef, type ReactElement, type ReactNode } from 'react'
+import { Icon } from './icons'
 
-export function Metric({ label, value, icon, detail, tone = 'green' }: { label: string; value: string | number; icon: string; detail: string; tone?: string }) {
+export function Metric({ label, value, detail, emphasis = false }: { label: string; value: string | number; detail: string; emphasis?: boolean }) {
   return (
-    <article className="metric-card">
-      <div className={`metric-icon ${tone}`}>{icon}</div>
-      <div className="metric-copy"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>
-      <div className="metric-spark" aria-hidden="true">⌁</div>
+    <article className={`metric-card ${emphasis ? 'emphasis' : ''}`}>
+      <span className="metric-label">{label}</span>
+      <strong className="metric-value">{value}</strong>
+      <small className="metric-detail">{detail}</small>
     </article>
   )
 }
 
-export function ScoreBadge({ score }: { score: number }) {
+/** Score as a figure plus a thin meter with a tick at the 75-point alert threshold. */
+export function ScoreBadge({ score, large = false }: { score: number; large?: boolean }) {
   const risk = score > 75 ? 'high' : score >= 60 ? 'watch' : 'low'
-  return <span className={`score-badge ${risk}`}><b>{score}</b><small>{risk === 'high' ? 'HIGH' : risk === 'watch' ? 'REVIEW' : 'LOW'}</small></span>
+  const fill = Math.min(100, Math.max(0, score))
+  return (
+    <span className={`score-badge ${risk} ${large ? 'large' : ''}`}>
+      <b>{score}</b>
+      <span className="score-meter" aria-hidden="true"><i style={{ width: `${fill}%` }} /></span>
+      <small>{risk === 'high' ? 'High' : risk === 'watch' ? 'Review' : 'Low'}</small>
+    </span>
+  )
 }
 
 export function StatusBadge({ status }: { status: string }) {
@@ -31,7 +40,7 @@ export function Required() {
 export function FormSection({ number, title, description, children }: { number: string; title: string; description: string; children: ReactNode }) {
   return (
     <section className="form-section">
-      <div className="form-section-heading"><span>{number}</span><div><h2>{title}</h2><p>{description}</p></div></div>
+      <div className="form-section-heading"><span className="form-section-number">{number}</span><div><h2>{title}</h2><p>{description}</p></div></div>
       <div className="form-section-content">{children}</div>
     </section>
   )
@@ -107,7 +116,7 @@ export function UploadField({ label, name, hint, required = false, multiple = fa
     <div className={`upload-field ${error ? 'has-error' : ''}`}>
       <label className="upload-label" htmlFor={name}>{label} {required && <Required />}</label>
       <span className="upload-control">
-        <span>↑</span>
+        <span className="upload-icon"><Icon name="upload" /></span>
         <span>{files.length ? 'Change selection' : multiple ? 'Choose files' : 'Choose file'}<small>{hint}</small></span>
         <input
           id={name}
@@ -122,7 +131,7 @@ export function UploadField({ label, name, hint, required = false, multiple = fa
       </span>
       {files.length > 0 && (
         <ul className="selected-files" aria-label={`Selected files for ${label}`}>
-          {files.map((file) => <li key={`${file.name}-${file.size}`}>{file.name}</li>)}
+          {files.map((file) => <li key={`${file.name}-${file.size}`}><Icon name="check" />{file.name}</li>)}
         </ul>
       )}
       <FieldError name={name} error={error} />
@@ -146,9 +155,9 @@ export function Banner({ kind, onDismiss, children }: { kind: 'error' | 'success
       className={`toast ${kind === 'error' ? 'error-toast' : 'success-toast'}`}
       role={kind === 'error' ? 'alert' : 'status'}
     >
-      <span aria-hidden="true">{kind === 'error' ? '!' : '✓'}</span>
+      <span className="toast-icon"><Icon name={kind === 'error' ? 'alert' : 'check'} /></span>
       <div className="toast-body">{children}</div>
-      <button type="button" onClick={onDismiss} aria-label={kind === 'error' ? 'Dismiss error' : 'Dismiss message'}>×</button>
+      <button type="button" onClick={onDismiss} aria-label={kind === 'error' ? 'Dismiss error' : 'Dismiss message'}><Icon name="close" /></button>
     </div>
   )
 }

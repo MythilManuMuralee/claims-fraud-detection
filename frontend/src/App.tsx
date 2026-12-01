@@ -5,6 +5,7 @@ import ClaimForm from './components/ClaimForm'
 import ClaimPanel from './components/ClaimPanel'
 import { DemoControls, InvestigatorQueue } from './components/InvestigatorQueue'
 import { DemoBanner, DemoInbox, DemoInboxCount } from './demo/DemoUi'
+import { BrandMark, Icon } from './components/icons'
 import { Banner } from './components/ui'
 import { humanizeStatus } from './lib/format'
 import type { ClaimDetail, ClaimSummary, Dashboard, Investigator, Policy } from './types'
@@ -175,36 +176,31 @@ function App() {
       {DEMO && <DemoBanner />}
       <header className="topbar">
         <a className="brand" href="/" onClick={(event) => event.preventDefault()} aria-label="ClaimAssist home">
-          <span className="brand-mark">C</span>
-          <span>ClaimAssist <small>CLAIMS INTELLIGENCE</small></span>
+          <BrandMark />
+          <span>ClaimAssist</span>
         </a>
         <div className="topbar-right">
-          <span className="environment-tag"><i /> DEMO ENVIRONMENT</span>
+          {!DEMO && <span className="environment-tag"><i /> Demo environment</span>}
           <button type="button" className="avatar" title="Demo investigator">AV</button>
         </div>
       </header>
 
       <div className="workspace">
         <aside className="sidebar">
-          <div className="side-label">WORKSPACE</div>
+          <div className="side-label">Workspace</div>
           <button type="button" className={`nav-link ${page === 'dashboard' ? 'active' : ''}`} onClick={() => changePage('dashboard')}>
-            <span className="nav-icon">▦</span> Investigator queue
+            <span className="nav-icon"><Icon name="queue" /></span> Investigator queue
             {dashboard && <span className="nav-count">{dashboard.openInvestigations}</span>}
           </button>
           <button type="button" className={`nav-link ${page === 'submit' ? 'active' : ''}`} onClick={() => changePage('submit')}>
-            <span className="nav-icon">＋</span> File a claim
+            <span className="nav-icon"><Icon name="plus" /></span> File a claim
           </button>
           {DEMO && (
             <button type="button" className={`nav-link ${page === 'inbox' ? 'active' : ''}`} onClick={() => changePage('inbox')}>
-              <span className="nav-icon">✉</span> Demo inbox
+              <span className="nav-icon"><Icon name="mail" /></span> Demo inbox
               <DemoInboxCount />
             </button>
           )}
-          <div className="sidebar-note">
-            <div className="note-icon">i</div>
-            <strong>Explainable by design</strong>
-            <p>Every risk score shows the exact rules and evidence behind it.</p>
-          </div>
           <div className="sidebar-footer">
             <span className="online-dot" /> {DEMO ? 'Browser demo' : 'Local services'}
             <small>{DEMO ? 'Runs in this browser tab' : 'SQL Server · Dapr · Mailpit'}</small>
@@ -221,11 +217,11 @@ function App() {
             <>
               <div className="page-heading">
                 <div>
-                  <div className="eyebrow">OVERVIEW <span> / </span> INVESTIGATIONS</div>
+                  <div className="eyebrow">Overview <span> / </span> Investigations</div>
                   <h1>Investigator workspace</h1>
                   <p>Review claims, understand risk signals, and decide what needs a closer look.</p>
                 </div>
-                <button type="button" className="button button-primary" onClick={() => changePage('submit')}><span>＋</span> File a claim</button>
+                <button type="button" className="button button-primary" onClick={() => changePage('submit')}><Icon name="plus" /> File a claim</button>
               </div>
 
               <DemoControls busy={busy} onReset={resetDemo} />

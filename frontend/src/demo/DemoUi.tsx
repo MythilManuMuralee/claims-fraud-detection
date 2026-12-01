@@ -39,7 +39,7 @@ export function DemoInbox({ backend }: { backend?: DemoBackend }) {
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">DEMO <span> / </span> INBOX</div>
+          <div className="eyebrow">Demo <span> / </span> Inbox</div>
           <h1>Demo inbox</h1>
           <p>Emails the application would send appear here instead of in Mailpit: verification codes, claim receipts and high-risk alerts.</p>
         </div>
