@@ -49,6 +49,109 @@
   color: var(--accent);
 }
 
+.brand-x {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.brand-partner {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.nav-for {
+  margin-left: -4px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Opening screen: ValueMomentum x ClaimAssist, no controls, fades into the app */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--surface);
+  transition: opacity 320ms var(--ease);
+}
+
+.intro.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-lockup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  color: var(--text);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  animation: intro-rise 600ms var(--ease) both;
+}
+
+.intro-x {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.intro-product {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.intro-product .brand-mark {
+  width: 28px;
+  height: 28px;
+}
+
+.intro-line {
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 22px;
+  animation: intro-rise 600ms 80ms var(--ease) both;
+}
+
+.intro-progress {
+  width: 160px;
+  height: 2px;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--raised);
+}
+
+.intro-progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: intro-progress 1400ms var(--ease) both;
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes intro-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 .topnav {
   display: flex;
   align-self: stretch;
@@ -2187,7 +2290,18 @@ textarea {
   }
 
   .environment-tag {
-    font-size: 12px;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .brand {
+    font-size: 15px;
+    gap: 6px;
+  }
+
+  .intro-lockup {
+    font-size: 24px;
+    line-height: 32px;
   }
 
   .toast {

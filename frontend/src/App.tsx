@@ -3,6 +3,7 @@ import './App.css'
 import { DEMO, errorMessage, request } from './api/client'
 import ClaimForm from './components/ClaimForm'
 import ClaimPanel from './components/ClaimPanel'
+import { Intro } from './components/Intro'
 import { DemoControls, InvestigatorQueue, Overview } from './components/InvestigatorQueue'
 import { DemoBanner, DemoInbox, DemoInboxCount } from './demo/DemoUi'
 import { BrandMark, Icon } from './components/icons'
@@ -29,6 +30,9 @@ function App() {
   const [error, setErrorState] = useState<Message | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  // The co-branded opening screen plays once per page load; tests skip it.
+  const [intro, setIntro] = useState(import.meta.env.MODE !== 'test')
+  const endIntro = useCallback(() => setIntro(false), [])
   const workspaceRequest = useRef(0)
   const messageId = useRef(0)
 
@@ -166,19 +170,23 @@ function App() {
   }
 
   if (loading) {
-    return <main className="loading-screen"><span className="spinner" /> Connecting to ClaimAssist…</main>
+    return <>{intro && <Intro onDone={endIntro} />}<main className="loading-screen"><span className="spinner" /> Connecting to ClaimAssist…</main></>
   }
 
   const claimId = selectedClaim?.summary.id
 
   return (
+    <>
+    {intro && <Intro onDone={endIntro} />}
     <main className="app-shell">
       {DEMO && <DemoBanner />}
       <header className="topbar">
         <div className="topbar-inner">
-          <a className="brand" href="/" onClick={(event) => event.preventDefault()} aria-label="ClaimAssist home">
+          <a className="brand" href="/" onClick={(event) => event.preventDefault()} aria-label="ClaimAssist × ValueMomentum home">
             <BrandMark />
             <span>ClaimAssist</span>
+            <span className="brand-x" aria-hidden="true">×</span>
+            <span className="brand-partner">ValueMomentum</span>
           </a>
           <nav className="topnav" aria-label="Workspace">
             <button type="button" className={`nav-link ${page === 'dashboard' ? 'active' : ''}`} aria-current={page === 'dashboard' ? 'page' : undefined} onClick={() => changePage('dashboard')}>
@@ -186,7 +194,7 @@ function App() {
               {dashboard && <span className="nav-count">{dashboard.openInvestigations}</span>}
             </button>
             <button type="button" className={`nav-link ${page === 'submit' ? 'active' : ''}`} aria-current={page === 'submit' ? 'page' : undefined} onClick={() => changePage('submit')}>
-              <Icon name="plus" /> File a claim
+              <Icon name="plus" /> File a claim <span className="nav-for">(claimant)</span>
             </button>
             {DEMO && (
               <button type="button" className={`nav-link ${page === 'inbox' ? 'active' : ''}`} aria-current={page === 'inbox' ? 'page' : undefined} onClick={() => changePage('inbox')}>
@@ -272,6 +280,7 @@ function App() {
         )}
       </section>
     </main>
+    </>
   )
 }
 
